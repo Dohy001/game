@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -277,7 +276,7 @@ body.ui-cursor canvas{cursor:default;}
 #pvp-badge.show{display:block;}
 #haki-fx,#freeze-fx{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 0.25s;}
 #haki-fx{z-index:4;background:radial-gradient(circle at center,rgba(0,0,0,0) 46%,rgba(8,6,14,0.44) 100%);box-shadow:inset 0 0 70px rgba(130,30,30,0.16);}
-#freeze-fx{z-index:5;background:radial-gradient(circle at center,rgba(115,178,212,0) 48%,rgba(74,148,188,0.18) 100%);box-shadow:inset 0 0 72px rgba(82,162,202,0.24);}
+#freeze-fx{z-index:5;background:radial-gradient(circle at center,rgba(69,200,255,0) 46%,rgba(69,200,255,0.16) 100%);box-shadow:inset 0 0 72px rgba(84,210,255,0.22);}
 #haki-fx.active,#freeze-fx.active{opacity:1;}
 #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;pointer-events:none;display:none;z-index:30;}
 #crosshair.show,#free-cursor.show{display:block;}
@@ -903,7 +902,6 @@ const SFX = {
   jump: () => { playTone({ freq:210, freqEnd:460, dur:0.12, vol:0.08 }); playNoise({ freq:520, freqEnd:240, dur:0.09, q:1.8, vol:0.06 }); },
   airFlip: () => { playTone({ freq:290, freqEnd:580, dur:0.16, vol:0.09 }); playNoise({ freq:980, freqEnd:320, dur:0.16, q:1.6, vol:0.11 }); },
   soru: () => {
-    // Crisp high-speed sonic pop + air whip
     playTone({ freq:260, freqEnd:62, dur:0.16, type:'triangle', vol:0.22, attack:0.002 });
     playNoise({ freq:3200, freqEnd:360, dur:0.2, q:1.9, vol:0.19, attack:0.002 });
     playTone({ freq:1620, freqEnd:290, dur:0.12, type:'sine', vol:0.08, delay:0.01, attack:0.002 });
@@ -983,14 +981,14 @@ function makeFrostGroundTex() {
   for (let i = 0; i < 6; i++) { const a = (i/6)*Math.PI*2; ctx.beginPath(); ctx.arc(0,0,96,a,a+0.68); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,52,a+0.3,a+0.9); ctx.stroke(); }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
-// Realistic cracked glacier ground texture (non-glare, matte ice sheet for NormalBlending)
+// Cracked frost ground texture matching Z/X/F cyan-ice palette (NormalBlending, calm & readable)
 function makeRealisticIceGroundTex() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512; const ctx = c.getContext('2d'); ctx.translate(256, 256);
   const rg = ctx.createRadialGradient(0,0,18,0,0,244);
-  rg.addColorStop(0,'rgba(176,208,226,0.78)');
-  rg.addColorStop(0.38,'rgba(104,152,182,0.70)');
-  rg.addColorStop(0.76,'rgba(44,82,112,0.52)');
-  rg.addColorStop(1,'rgba(22,44,64,0)');
+  rg.addColorStop(0,'rgba(205,244,255,0.68)');
+  rg.addColorStop(0.38,'rgba(69,200,255,0.52)');
+  rg.addColorStop(0.76,'rgba(27,116,184,0.36)');
+  rg.addColorStop(1,'rgba(12,62,108,0)');
   ctx.fillStyle = rg; ctx.beginPath();
   for (let i = 0; i <= 64; i++) {
     const a = (i/64)*Math.PI*2;
@@ -998,14 +996,14 @@ function makeRealisticIceGroundTex() {
     i === 0 ? ctx.moveTo(Math.cos(a)*rad, Math.sin(a)*rad) : ctx.lineTo(Math.cos(a)*rad, Math.sin(a)*rad);
   }
   ctx.closePath(); ctx.fill();
-  // Subtle frost powder patches
+  // Soft frost dust patches matching X/F
   for (let i = 0; i < 38; i++) {
     const a = Math.random()*Math.PI*2, d = Math.random()*195, r = 14 + Math.random()*36;
     const fg = ctx.createRadialGradient(Math.cos(a)*d, Math.sin(a)*d, 2, Math.cos(a)*d, Math.sin(a)*d, r);
-    fg.addColorStop(0, 'rgba(218,234,244,0.22)'); fg.addColorStop(1, 'rgba(218,234,244,0)');
+    fg.addColorStop(0, 'rgba(220,248,255,0.24)'); fg.addColorStop(1, 'rgba(69,200,255,0)');
     ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(Math.cos(a)*d, Math.sin(a)*d, r, 0, Math.PI*2); ctx.fill();
   }
-  // Natural deep blue-grey ice fissures & pale fracture highlights
+  // Crisp glacier fissures
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
     const pts = [[0,0]]; let rx = 0, ry = 0;
@@ -1015,37 +1013,37 @@ function makeRealisticIceGroundTex() {
       pts.push([rx, ry]);
       if (s === 2 || s === 4) {
         const br = a + (Math.random()>0.5?0.48:-0.48);
-        ctx.strokeStyle = 'rgba(24,52,78,0.46)'; ctx.lineWidth = 2.0;
+        ctx.strokeStyle = 'rgba(11,64,110,0.48)'; ctx.lineWidth = 2.0;
         ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx+Math.cos(br)*40, ry+Math.sin(br)*40); ctx.stroke();
-        ctx.strokeStyle = 'rgba(220,236,246,0.45)'; ctx.lineWidth = 1.0;
+        ctx.strokeStyle = 'rgba(234,255,255,0.55)'; ctx.lineWidth = 1.0;
         ctx.beginPath(); ctx.moveTo(rx+1, ry+1); ctx.lineTo(rx+Math.cos(br)*38+1, ry+Math.sin(br)*38+1); ctx.stroke();
       }
     }
-    ctx.strokeStyle = 'rgba(20,46,70,0.52)'; ctx.lineWidth = i % 2 === 0 ? 3.2 : 1.8;
+    ctx.strokeStyle = 'rgba(11,64,110,0.52)'; ctx.lineWidth = i % 2 === 0 ? 3.2 : 1.8;
     ctx.beginPath(); pts.forEach(([x,y], idx) => idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y)); ctx.stroke();
-    ctx.strokeStyle = 'rgba(218,236,248,0.48)'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(234,255,255,0.55)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); pts.forEach(([x,y], idx) => idx===0 ? ctx.moveTo(x+1,y+1) : ctx.lineTo(x+1,y+1)); ctx.stroke();
   }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
-// Refined carved frost sigil texture (calm cool ice-blue, not blinding white)
+// Refined frost sigil texture matching Z/X iceSigilTex colors (#45c8ff / #dff9ff), calm alpha for NormalBlending
 function makeRealisticFrostSigilTex() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512; const ctx = c.getContext('2d'); ctx.translate(256, 256);
-  ctx.strokeStyle = 'rgba(130,188,218,0.72)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0,0,222,0,Math.PI*2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(204,228,242,0.55)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0,0,206,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(69,200,255,0.68)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0,0,222,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(223,249,255,0.62)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0,0,206,0,Math.PI*2); ctx.stroke();
   ctx.lineWidth = 3;
   for (let i = 0; i < 24; i++) {
     const a = (i/24)*Math.PI*2;
-    ctx.strokeStyle = i%2===0 ? 'rgba(182,218,238,0.64)' : 'rgba(104,162,196,0.48)';
+    ctx.strokeStyle = i%2===0 ? 'rgba(223,249,255,0.65)' : 'rgba(69,200,255,0.55)';
     ctx.beginPath(); ctx.moveTo(Math.cos(a)*182,Math.sin(a)*182); ctx.lineTo(Math.cos(a)*(i%2===0?204:194),Math.sin(a)*(i%2===0?204:194)); ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(148,198,224,0.56)'; ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(69,200,255,0.60)'; ctx.lineWidth = 4;
   for (let s = 0; s < 2; s++) {
     ctx.beginPath();
     for (let i = 0; i <= 3; i++) { const a = (i/3)*Math.PI*2 + (s*Math.PI/3), x = Math.cos(a)*168, y = Math.sin(a)*168; i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); }
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(196,226,242,0.52)'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0,0,84,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(223,249,255,0.60)'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0,0,84,0,Math.PI*2); ctx.stroke();
   for (let i = 0; i < 6; i++) {
     const a = (i/6)*Math.PI*2;
     ctx.beginPath(); ctx.moveTo(Math.cos(a)*18,Math.sin(a)*18); ctx.lineTo(Math.cos(a)*68,Math.sin(a)*68); ctx.stroke();
@@ -1069,7 +1067,7 @@ function makeCurvedFunnelGeo(pts, radialSegs = 28) {
   return new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), radialSegs);
 }
 
-// Realistic non-additive blizzard/vapor shader (supports NormalBlending by default for eye comfort)
+// Smooth turbulent vortex shader (NormalBlending by default for crisp Z/X/F colors without glare)
 function makeVortexFunnelMat(colA, colB, opacity, speed, freqX, freqY, useAdd = false) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: useAdd ? ADD : NORM,
@@ -1095,11 +1093,11 @@ function makeVortexFunnelMat(colA, colB, opacity, speed, freqX, freqY, useAdd = 
     `
   });
 }
-// Realistic translucent glacial glass dome (NormalBlending, clear see-through, subtle rim)
+// Translucent frost-cyan glass dome matching Z/X/F palette (NormalBlending, clear see-through, non-blinding)
 function makeFreezeDomeMat() {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.FrontSide, blending: NORM,
-    uniforms: { uTime: { value: 0 }, uFade: { value: 1 }, uInner: { value: new THREE.Color(0x285d82) }, uRim: { value: new THREE.Color(0xa9d1e6) } },
+    uniforms: { uTime: { value: 0 }, uFade: { value: 1 }, uInner: { value: new THREE.Color(0x1b74b8) }, uRim: { value: new THREE.Color(0xbef5ff) } },
     vertexShader: `varying vec3 vN, vV, vP; void main(){ vP = position; vec4 wp = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }`,
     fragmentShader: `
       uniform float uTime, uFade; uniform vec3 uInner, uRim; varying vec3 vN, vV, vP;
@@ -1108,9 +1106,9 @@ function makeFreezeDomeMat() {
         float ang = atan(vP.z, vP.x + 0.0001);
         float veins = pow(max(0.0001, abs(sin(ang * 7.0 + vP.y * 0.28) * cos(ang * 4.0 - vP.y * 0.22))), 14.0);
         float frostBand = smoothstep(0.45, 0.96, sin(vP.y * 0.95 - uTime * 1.4 + sin(ang * 3.0) * 0.6)) * fres;
-        float baseTint = 0.08 + fres * 0.34;
-        float a = clamp((baseTint + veins * 0.22 + frostBand * 0.14) * uFade, 0.0, 0.44);
-        vec3 col = mix(uInner, uRim, clamp(fres * 0.9 + veins * 0.65 + frostBand * 0.4, 0.0, 1.0));
+        float baseTint = 0.09 + fres * 0.32;
+        float a = clamp((baseTint + veins * 0.20 + frostBand * 0.12) * uFade, 0.0, 0.42);
+        vec3 col = mix(uInner, uRim, clamp(fres * 0.92 + veins * 0.65 + frostBand * 0.4, 0.0, 1.0));
         gl_FragColor = vec4(col, a);
       }
     `
@@ -1138,7 +1136,7 @@ function makeBlastDomeMat(innerCol, rimCol, veinsFreq = 8.0) {
 
 const mistTexLight = makeSoftCloudTex('rgba(235,252,255,0.92)', 'rgba(105,212,255,0.42)');
 const mistTexDeep = makeSoftCloudTex('rgba(115,205,255,0.78)', 'rgba(38,118,195,0.34)');
-const arcticMistTex = makeOrganicCloudTex('rgba(202,222,235,0.52)', 'rgba(122,158,184,0.28)', 'rgba(42,72,96,0)');
+const arcticMistTex = makeOrganicCloudTex('rgba(220,248,255,0.56)', 'rgba(72,202,255,0.34)', 'rgba(20,110,180,0)');
 const acidCloudTex = makeOrganicCloudTex('rgba(165,255,95,0.88)', 'rgba(38,215,32,0.48)', 'rgba(0,0,0,0)');
 const acidDarkTex = makeOrganicCloudTex('rgba(46,168,30,0.82)', 'rgba(10,72,18,0.52)', 'rgba(0,0,0,0)');
 const acidPoolTex = makeAcidPoolTex();
@@ -1544,16 +1542,17 @@ function buildFighterModel(opts, isEnemyModel = false) {
     root.add(hakiSenseGrp);
   }
 
+  // Ice cage matching Z/X frost-cyan palette
   const iceCage = new THREE.Group(); iceCage.position.y = 1.38;
-  const mainBlock = MSH(makeJaggedIceSpireGeo(1.55,3.35,6), SM({color:0x66dbff,emissive:0x0f3b5c,roughness:0.16,metalness:0.18,flatShading:true,transparent:true,opacity:0.46}));
+  const mainBlock = MSH(makeJaggedIceSpireGeo(1.55,3.35,6), SM({color:0x54d2ff,emissive:0x0f5686,roughness:0.14,metalness:0.18,flatShading:true,transparent:true,opacity:0.46}));
   mainBlock.position.y = -1.6;
-  const innerBlock = MSH(BGEO(1.68,2.7,1.48), BM({color:0xa3d4e8,wireframe:true,transparent:true,opacity:0.22}));
-  const cageSeal = MSH(new THREE.PlaneGeometry(3.2,3.2), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide}));
+  const innerBlock = MSH(BGEO(1.68,2.7,1.48), BM({color:0xbef5ff,wireframe:true,transparent:true,opacity:0.24}));
+  const cageSeal = MSH(new THREE.PlaneGeometry(3.2,3.2), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.56,depthWrite:false,side:THREE.DoubleSide}));
   cageSeal.rotation.x = -Math.PI*0.5; cageSeal.position.y = -1.32;
   iceCage.add(mainBlock, innerBlock, cageSeal);
   for (let i = 0; i < 6; i++) {
     const a = (i/6)*Math.PI*2;
-    const sh = MSH(makeJaggedIceSpireGeo(0.42,1.65+(i%2)*0.45,5), SM({color:0x8bcbe3,emissive:0x103652,roughness:0.2,flatShading:true,transparent:true,opacity:0.72}));
+    const sh = MSH(makeJaggedIceSpireGeo(0.42,1.65+(i%2)*0.45,5), SM({color:0x8ae8ff,emissive:0x167bb8,roughness:0.14,flatShading:true,transparent:true,opacity:0.74}));
     sh.position.set(Math.cos(a)*0.82,-1.15,Math.sin(a)*0.76); sh.rotation.z = Math.cos(a)*-0.46; sh.rotation.x = Math.sin(a)*0.46; iceCage.add(sh);
   }
   iceCage.visible = false; root.add(iceCage);
@@ -1679,10 +1678,51 @@ function getGunMuzzlePos(ent) {
   return ent.pos.clone().add(V3(0,1.88,0)).addScaledVector(r,0.66).addScaledVector(f,2.35);
 }
 
-// ==================== ONLINE 1v1 P2P & CHAT ====================
+// ==================== ONLINE 1v1 P2P (METERED SG TURN) & CHAT ====================
+const ICE_SERVERS = [
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.relay.metered.ca:80' },
+  {
+    urls: 'turn:sg.relay.metered.ca:80',
+    username: '4e3107a0e1dfcd1695e378c8',
+    credential: 'wNjBAKNZfXhFivp4'
+  },
+  {
+    urls: 'turn:sg.relay.metered.ca:80?transport=tcp',
+    username: '4e3107a0e1dfcd1695e378c8',
+    credential: 'wNjBAKNZfXhFivp4'
+  },
+  {
+    urls: 'turn:sg.relay.metered.ca:443',
+    username: '4e3107a0e1dfcd1695e378c8',
+    credential: 'wNjBAKNZfXhFivp4'
+  },
+  {
+    urls: 'turns:sg.relay.metered.ca:443?transport=tcp',
+    username: '4e3107a0e1dfcd1695e378c8',
+    credential: 'wNjBAKNZfXhFivp4'
+  }
+];
+
 const p2p = { peer: null, conn: null, role: null, roomCode: '', connected: false, remoteName: 'FRIEND', pingMs: 0, syncAccum: 0, pingTimer: 0 };
 const isPvpMode = () => selectedMode === 'online' && p2p.connected && p2p.conn && p2p.conn.open;
 const PEER_PREFIX = 'asa-pvp-v1-';
+
+let p2pConnectTimer = null;
+function clearP2PTimer() {
+  if (p2pConnectTimer) { clearTimeout(p2pConnectTimer); p2pConnectTimer = null; }
+}
+function describePeerErr(err, codeLabel) {
+  const t = err && err.type;
+  if (t === 'peer-unavailable') return `Không tìm thấy phòng ${codeLabel || p2p.roomCode}`;
+  if (t === 'unavailable-id') return 'Mã phòng bị trùng, bấm Create Room lại';
+  if (t === 'network' || t === 'server-error' || t === 'socket-error')
+    return 'Lỗi máy chủ PeerJS (thử lại sau vài giây)';
+  if (t === 'webrtc') return 'Lỗi WebRTC/NAT — thử lại hoặc đổi mạng';
+  return 'Lỗi kết nối: ' + (t || 'retry');
+}
 
 const chatEl = $id('pvp-chat'), chatLogEl = $id('chat-log'), chatFormEl = $id('chat-form'),
       chatInputEl = $id('chat-input'), chatToggleEl = $id('chat-toggle'), chatUnreadEl = $id('chat-unread');
@@ -1783,6 +1823,7 @@ function sendP2P(msg) {
   if (p2p.conn && p2p.conn.open) { try { p2p.conn.send(msg); } catch (e) {} }
 }
 function closeP2P() {
+  clearP2PTimer();
   if (p2p.conn) { try { p2p.conn.close(); } catch (e) {} p2p.conn = null; }
   if (p2p.peer) { try { p2p.peer.destroy(); } catch (e) {} p2p.peer = null; }
   p2p.connected = false; p2p.role = null; p2p.roomCode = ''; remoteCharId = null;
@@ -1794,7 +1835,19 @@ function closeP2P() {
 }
 function setupDataConn(conn, role) {
   p2p.conn = conn; p2p.role = role;
+  conn.on('iceStateChanged', state => {
+    if (p2p.connected) return;
+    if (state === 'checking') setP2PStatus('3/3 Đang đàm phán P2P / TURN...');
+    else if (state === 'connected' || state === 'completed') setP2PStatus('Đang mở kênh dữ liệu...');
+    else if (state === 'failed') {
+      clearP2PTimer();
+      setP2PStatus('Kết nối ICE thất bại — kiểm tra lại mạng hoặc thử lại', 'err');
+    } else if (state === 'disconnected') {
+      setP2PStatus('Đường truyền P2P tạm gián đoạn...', 'err');
+    }
+  });
   conn.on('open', () => {
+    clearP2PTimer();
     p2p.connected = true;
     setP2PStatus('Connected! Syncing fighter...', 'ok');
     sendP2P({ type: 'hello', charId: selectedCharId, name: getSelectedChar().name });
@@ -1803,6 +1856,7 @@ function setupDataConn(conn, role) {
   });
   conn.on('data', handleP2PMessage);
   conn.on('close', () => {
+    clearP2PTimer();
     p2p.connected = false; p2p.conn = null;
     $id('pvp-badge').classList.remove('show');
     setP2PStatus('Friend disconnected', 'err');
@@ -1813,7 +1867,10 @@ function setupDataConn(conn, role) {
     }
     syncChatVisibility();
   });
-  conn.on('error', () => { setP2PStatus('Connection error', 'err'); });
+  conn.on('error', () => {
+    clearP2PTimer();
+    setP2PStatus('Connection error', 'err');
+  });
 }
 function hostRoom() {
   if (typeof Peer === 'undefined') { setP2PStatus('PeerJS unavailable (check internet)', 'err'); return; }
@@ -1822,32 +1879,46 @@ function hostRoom() {
   p2p.roomCode = code; p2p.role = 'host';
   $id('p2p-room-code').textContent = code;
   $id('btn-p2p-copy').style.display = 'inline-block';
-  setP2PStatus('Creating room...');
+  setP2PStatus('1/2 Đang kết nối máy chủ phòng...');
   p2p.peer = new Peer(PEER_PREFIX + code, {
-    config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
   });
-  p2p.peer.on('open', () => setP2PStatus(`Room ${code} ready! Waiting for friend...`));
+  p2p.peer.on('open', () => setP2PStatus(`Phòng ${code} sẵn sàng! Đang chờ bạn vào...`));
   p2p.peer.on('connection', conn => {
     if (p2p.conn && p2p.conn.open) { conn.close(); return; }
+    setP2PStatus('2/2 Bạn đang vào, đang nối P2P / TURN...');
     setupDataConn(conn, 'host');
   });
-  p2p.peer.on('error', err => { setP2PStatus('Host error: ' + (err.type || 'retry'), 'err'); });
+  p2p.peer.on('error', err => {
+    clearP2PTimer();
+    setP2PStatus(describePeerErr(err, code), 'err');
+  });
 }
 function joinRoom() {
   if (typeof Peer === 'undefined') { setP2PStatus('PeerJS unavailable (check internet)', 'err'); return; }
   const raw = ($id('p2p-join-input').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (raw.length < 4) { setP2PStatus('Enter valid room code!', 'err'); return; }
+  if (raw.length < 4) { setP2PStatus('Nhập mã phòng hợp lệ!', 'err'); return; }
   closeP2P();
   p2p.roomCode = raw; p2p.role = 'guest';
-  setP2PStatus(`Connecting to ${raw}...`);
+  setP2PStatus('1/3 Đang kết nối máy chủ phòng...');
+  p2pConnectTimer = setTimeout(() => {
+    if (!p2p.connected) {
+      closeP2P();
+      setP2PStatus('Quá giờ (12s): kiểm tra lại mã phòng / mạng / tab Host', 'err');
+    }
+  }, 12000);
   p2p.peer = new Peer({
-    config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
   });
   p2p.peer.on('open', () => {
+    setP2PStatus(`2/3 Đang tìm phòng ${raw}...`);
     const conn = p2p.peer.connect(PEER_PREFIX + raw, { reliable: true });
     setupDataConn(conn, 'guest');
   });
-  p2p.peer.on('error', () => { setP2PStatus('Could not find room ' + raw, 'err'); });
+  p2p.peer.on('error', err => {
+    clearP2PTimer();
+    setP2PStatus(describePeerErr(err, raw), 'err');
+  });
 }
 
 function startArenaMatch(fromRemote = false) {
@@ -2231,7 +2302,7 @@ function spawnBurst(pos,color,cnt=12,spd=11,sz=0.25,dur=0.4,add=true){
   }
 }
 
-// ==================== REDESIGNED CINEMATIC SORU VFX ====================
+// ==================== CINEMATIC SORU VFX ====================
 function spawnSilhouetteAfterimage(pos, yaw, colorHex, baseOp = 0.5, dur = 0.36, leanFwd = 0.36, delay = 0) {
   const mat = BM({ color: colorHex, transparent: true, opacity: delay > 0 ? 0 : baseOp, depthWrite: false, blending: NORM });
   const grp = new THREE.Group();
@@ -2270,7 +2341,6 @@ function spawnSoruVFX(orig, dest, yaw, accentHex = 0x76d6f5, isEnemy = false) {
   const fyO = getArenaFloorY(orig.x, orig.z);
   const fyD = getArenaFloorY(dest.x, dest.z);
 
-  // 1) Departure & staggered trail silhouette ghosts
   spawnSilhouetteAfterimage(orig, faceYaw, ghostCol, 0.56, 0.42, 0.46, 0);
   if (dist > 4.5) {
     [0.24, 0.50, 0.74].forEach((frac, i) => {
@@ -2279,7 +2349,6 @@ function spawnSoruVFX(orig, dest, yaw, accentHex = 0x76d6f5, isEnemy = false) {
     });
   }
 
-  // 2) Departure sonic vapor cones (opening opposite to movement direction)
   const backDir = dir.clone().negate();
   [
     { rTop: 0.25, rBot: 2.35, h: 3.1, op: 0.48, dur: 0.26, col: coreCol },
@@ -2298,7 +2367,6 @@ function spawnSoruVFX(orig, dest, yaw, accentHex = 0x76d6f5, isEnemy = false) {
   spawnDirectionalRing(origMid, dir, coreCol, 0.35, 3.8, 0.26, 0.09, false);
   spawnDirectionalRing(origMid.clone().addScaledVector(dir, 0.6), dir, midCol, 0.3, 2.8, 0.22, 0.06, false);
 
-  // Ground departure dust blast
   if (orig.y - fyO < 4.5) {
     spawnRing(V3(orig.x, fyO + 0.14, orig.z), 0xd8c8b6, 0.6, 4.6, 0.32, -Math.PI / 2, 0, false);
     for (let i = 0; i < 6; i++) {
@@ -2308,7 +2376,6 @@ function spawnSoruVFX(orig, dest, yaw, accentHex = 0x76d6f5, isEnemy = false) {
     }
   }
 
-  // Backward speed streaks at departure
   const ortho1 = Math.abs(dir.y) < 0.9 ? V3(0, 1, 0).cross(dir).normalize() : V3(1, 0, 0).cross(dir).normalize();
   const ortho2 = dir.clone().cross(ortho1).normalize();
   for (let i = 0; i < 8; i++) {
@@ -2324,9 +2391,7 @@ function spawnSoruVFX(orig, dest, yaw, accentHex = 0x76d6f5, isEnemy = false) {
     }});
   }
 
-  // 3) Travel corridor: tapered wind-shear sheath + crisp core + spiraling vapor ribbon + Mach rings
   if (dist > 1.2) {
-    // Sleek outer wind sheath
     const sheath = MSH(new THREE.CylinderGeometry(0.18, 0.78, dist, 12, 1, true), BM({ color: midCol, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
     sheath.position.copy(origMid).add(destMid).multiplyScalar(0.5);
     sheath.quaternion.setFromUnitVectors(V3(0, 1, 0), dir);
@@ -2334,10 +2399,8 @@ function spawnSoruVFX(orig, dest, yaw, accentHex = 0x76d6f5, isEnemy = false) {
     effects.push({ mesh: sheath, life: 0.26, maxLife: 0.26, update: t => {
       const s = 1 + t * 0.65; sheath.scale.set(s, 1, s); sheath.material.opacity = (1 - t) * 0.26;
     }});
-    // Ultra-crisp flash core ribbon
     spawnTracerBeam(origMid, destMid, coreCol, 0.095, 0.18, true);
 
-    // Subtle helical wind ribbon curving along the dash segment
     const pts = [];
     const segs = 16;
     const amp = Math.min(1.15, 0.35 + dist * 0.024);
@@ -2356,7 +2419,6 @@ function spawnSoruVFX(orig, dest, yaw, accentHex = 0x76d6f5, isEnemy = false) {
     scene.add(rib);
     effects.push({ mesh: rib, life: 0.28, maxLife: 0.28, update: t => { ribMat.opacity = (1 - t) * 0.56; } });
 
-    // Spaced Mach rings along the blink path
     const ringCount = Math.min(4, Math.max(1, Math.floor(dist / 9.5)));
     for (let k = 1; k <= ringCount; k++) {
       const u = k / (ringCount + 1);
@@ -2365,7 +2427,6 @@ function spawnSoruVFX(orig, dest, yaw, accentHex = 0x76d6f5, isEnemy = false) {
     }
   }
 
-  // 4) Arrival flash-step braking rings & subtle air cross glint
   spawnDirectionalRing(destMid, dir, coreCol, 0.35, 3.6, 0.24, 0.085, false);
   spawnRing(destMid, midCol, 0.5, 4.2, 0.28, -Math.PI / 2, 0, false);
   spawnSoftSprite(destMid, sparkTex, 3.2, coreCol, 0.2, V3(), true, 0.52, 1.35);
@@ -2525,11 +2586,11 @@ function spawnCycloneExplosion(centerPos, radius = 6.8) {
 function spawnIceShatterVFX(pos,scale=1, playImpactSfx=false){
   if (playImpactSfx) SFX.iceShardImpact(); else SFX.iceShatter();
   for(let i=0;i<Math.max(5,Math.round(11*qMult()));i++){
-    const m=MSH(new THREE.ConeGeometry(0.13*scale,(0.5+Math.random()*0.5)*scale,4),SM({color:i%3===0?0xcce2ed:0x5ba3c9,emissive:0x0f3a59,roughness:0.22,flatShading:true,transparent:true,opacity:0.92}));
+    const m=MSH(new THREE.ConeGeometry(0.13*scale,(0.5+Math.random()*0.5)*scale,4),SM({color:i%3===0?0xe2f9ff:0x54d2ff,emissive:0x0f5686,roughness:0.18,flatShading:true,transparent:true,opacity:0.92}));
     m.position.copy(pos); const v=V3(Math.random()-0.5,Math.random()*0.9,Math.random()-0.5).normalize().multiplyScalar((7.5+Math.random()*11)*scale); scene.add(m);
     effects.push({mesh:m,life:0.44+Math.random()*0.2,maxLife:0.64,update:(t,dt)=>{ v.y-=19*dt; m.position.addScaledVector(v,dt); m.rotation.x+=dt*14; m.rotation.z+=dt*10; m.material.opacity=1-t; }});
   }
-  spawnSoftSprite(pos,arcticMistTex,2.8*scale,0xb8d4e3,0.42,V3(0,1.4,0),false,0.42,1.65);
+  spawnSoftSprite(pos,arcticMistTex,2.8*scale,0xc8f4ff,0.42,V3(0,1.4,0),false,0.42,1.65);
 }
 function spawnAcidDrip(pos){
   const d=MSH(GEO_SPHERE_LOW,BM({color:0x3dff29})); d.scale.setScalar(0.13); d.position.copy(pos).add(V3((Math.random()-0.5)*0.9,1.3+Math.random()*0.8,(Math.random()-0.5)*0.9)); scene.add(d); let vy=0;
@@ -2617,7 +2678,7 @@ function spawnBot(kind){
 }
 function clearBot(){ enemy.active=false; enemyModel.root.visible=false; enemy.vel.set(0,0,0); enemy.activeSkill=null; }
 
-// ==================== PROJECTILES & REALISTIC SIGIL C & V ====================
+// ==================== PROJECTILES & SIGIL C / V (Z/X/F COLOR-MATCHED, NON-BLINDING) ====================
 function spawnProjectile({owner,pos,dir,speed,radius,damage,stun,knockback,lift,clashPower,color,coreColor,life=3,shape='orb',isIce=false,isAcidOrb=false,isBlinkDagger=false,isCycloneExplode=false,onExpireExplode=false,breaksHaki=false,skillOwnerRef=null,visualOnly=false}){
   const grp=new THREE.Group();
   if(shape==='crescent'){
@@ -2761,26 +2822,24 @@ function spawnIceMountainRidge(owner,startPos,flatDir,statMult,visualOnly=false)
   }
 }
 
-// REDESIGNED SIGIL [C] — Realistic Blizzard Cyclone (calm slate-blue vapor, NormalBlending, no glare)
+// SIGIL [C] — Color-matched to Z/X/F (#45c8ff / #54d2ff / #1b74b8 / #eaffff), NormalBlending (eye-friendly)
 function spawnIceTornado(owner,startPos,flatDir,statMult,visualOnly=false){
   SFX.iceSigilSeal();
   const grp = new THREE.Group(); grp.position.copy(startPos); grp.position.y = getArenaFloorY(startPos.x, startPos.z);
 
   const gf = MSH(new THREE.PlaneGeometry(16.0,16.0), BM({map:realisticIceTex,transparent:true,opacity:0.62,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
   gf.rotation.x = -Math.PI*0.5; gf.position.y = 0.06; grp.add(gf);
-  const sigOuter = MSH(new THREE.PlaneGeometry(13.8,13.8), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.42,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
+  const sigOuter = MSH(new THREE.PlaneGeometry(13.8,13.8), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.56,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
   sigOuter.rotation.x = -Math.PI*0.5; sigOuter.position.y = 0.11; grp.add(sigOuter);
-  const sigInner = MSH(new THREE.PlaneGeometry(6.8,6.8), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.48,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
+  const sigInner = MSH(new THREE.PlaneGeometry(6.8,6.8), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.62,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
   sigInner.rotation.x = -Math.PI*0.5; sigInner.position.y = 0.15; grp.add(sigInner);
 
-  // Two soft translucent turbulent snow-wind funnels (NormalBlending)
-  const fInnerMat = makeVortexFunnelMat(0x2d5e82, 0xc3d8e6, 0.44, 5.2, 2.0, 7.6, false);
-  const fOuterMat = makeVortexFunnelMat(0x1f425e, 0x99bdd4, 0.28, 3.5, 3.0, 5.6, false);
+  const fInnerMat = makeVortexFunnelMat(0x1b74b8, 0xbef5ff, 0.44, 5.2, 2.0, 7.6, false);
+  const fOuterMat = makeVortexFunnelMat(0x145e9e, 0x54d2ff, 0.30, 3.5, 3.0, 5.6, false);
   const fInner = MSH(makeCurvedFunnelGeo([[0.55,0],[0.88,2.4],[1.65,5.6],[2.95,9.2],[4.65,12.5]], 26), fInnerMat);
   const fOuter = MSH(makeCurvedFunnelGeo([[1.25,0],[2.05,2.7],[3.45,6.0],[5.35,9.6],[7.45,12.2]], 26), fOuterMat);
   grp.add(fInner, fOuter);
 
-  // Delicate spiraling wind ribbons hugging the vortex silhouette
   const ribbons = [];
   for (let rIdx = 0; rIdx < 2; rIdx++) {
     const rPts = [];
@@ -2790,34 +2849,33 @@ function spawnIceTornado(owner,startPos,flatDir,statMult,visualOnly=false){
       const ang = u * Math.PI * 5.2 + rIdx * Math.PI;
       rPts.push(V3(Math.cos(ang) * rad, 0.3 + u * 11.4, Math.sin(ang) * rad));
     }
-    const baseOp = rIdx === 0 ? 0.38 : 0.26;
-    const rib = MSH(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rPts), 42, 0.08 + rIdx * 0.03, 5, false), BM({ color: rIdx === 0 ? 0xd2e4ef : 0x8bb6cf, transparent: true, opacity: baseOp, depthWrite: false, blending: NORM }));
+    const baseOp = rIdx === 0 ? 0.44 : 0.36;
+    const rib = MSH(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rPts), 42, 0.08 + rIdx * 0.03, 5, false), BM({ color: rIdx === 0 ? 0xdcf8ff : 0x54d2ff, transparent: true, opacity: baseOp, depthWrite: false, blending: NORM }));
     rib.userData = { baseOp };
     grp.add(rib); ribbons.push(rib);
   }
 
-  const vLight = new THREE.PointLight(0x7fb4d1, 0.85, 22); vLight.position.set(0, 4.5, 0); grp.add(vLight);
+  const vLight = new THREE.PointLight(0x54d2ff, 0.9, 22); vLight.position.set(0, 4.5, 0); grp.add(vLight);
 
-  // Soft overcast blowing snow puffs (NormalBlending — builds realistic depth without whiteout)
   const puffs = [];
   for (let i = 0; i < 20; i++) {
     const isTop = i >= 12, hf = isTop ? (0.76 + Math.random()*0.24) : (0.04 + Math.random()*0.28);
     const r = isTop ? (3.5 + Math.random()*3.0) : (1.1 + Math.random()*2.5), sz = isTop ? (4.8 + Math.random()*2.0) : (3.0 + Math.random()*1.6);
-    const baseOp = isTop ? 0.22 : 0.28;
-    const mat = new THREE.SpriteMaterial({map:arcticMistTex,color:isTop?0xbcd2e0:0x8eb0c7,transparent:true,opacity:baseOp,blending:NORM,depthWrite:false});
+    const baseOp = isTop ? 0.24 : 0.32;
+    const mat = new THREE.SpriteMaterial({map:arcticMistTex,color:isTop?0xc8f4ff:0x5cc4ff,transparent:true,opacity:baseOp,blending:NORM,depthWrite:false});
     const sp = new THREE.Sprite(mat), a = Math.random()*Math.PI*2; sp.scale.set(sz,sz*0.7,1);
     sp.userData = { ang:a, r, y:hf*11.4, speed:isTop?1.9:4.6+Math.random()*1.5, baseOp };
     sp.position.set(Math.cos(a)*r, sp.userData.y, Math.sin(a)*r); grp.add(sp); puffs.push(sp);
   }
   const specks = [], shardOrbit = [];
   for (let i = 0; i < 28; i++) {
-    const sp = MSH(GEO_OCTA, BM({color:i%3===0?0xdbe9f2:0x9fc4d9,transparent:true,opacity:0.78,blending:NORM}));
+    const sp = MSH(GEO_OCTA, BM({color:i%3===0?0xeaffff:0x74d8ff,transparent:true,opacity:0.78,blending:NORM}));
     sp.scale.setScalar(0.11 + Math.random()*0.09);
     sp.userData = { ang:Math.random()*Math.PI*2, hFrac:Math.random(), speed:5.0+Math.random()*2.8, climb:0.32+Math.random()*0.26 };
     grp.add(sp); specks.push(sp);
   }
   for (let i = 0; i < 11; i++) {
-    const sh = MSH(new THREE.OctahedronGeometry(0.42, 0), SM({color:0x66a3c4,emissive:0x0f2f45,roughness:0.26,metalness:0.14,flatShading:true,transparent:true,opacity:0.86}));
+    const sh = MSH(new THREE.OctahedronGeometry(0.42, 0), SM({color:0x54d2ff,emissive:0x0f5686,roughness:0.14,metalness:0.18,flatShading:true,transparent:true,opacity:0.88}));
     sh.scale.set(0.45, 1.55, 0.45);
     sh.userData = { ang:(i/11)*Math.PI*2, hFrac:0.12 + (i/11)*0.8, speed:4.4+Math.random()*1.6 };
     grp.add(sh); shardOrbit.push(sh);
@@ -2827,81 +2885,78 @@ function spawnIceTornado(owner,startPos,flatDir,statMult,visualOnly=false){
   tornadoes.push({ owner, grp, groundFrost:gf, sigOuter, sigInner, ribbons, vLight, fMats:[fInnerMat,fOuterMat], funnels:[fInner,fOuter], puffs, specks, shardOrbit, pos:grp.position, dir:flatDir.clone().normalize(), speed:7.5, coreRadius:2.9, outerRadius:6.8, life:4.9, maxLife:4.9, tickTimer:0.2, statMult, windLoop:createTornadoWindLoop(), visualOnly });
 }
 
-// REDESIGNED SIGIL [V] — Realistic Frozen Domain (glacier glass dome, matte ice fissures, gentle mist & snow)
+// SIGIL [V] — Color-matched to Z/X/F (#45c8ff / #54d2ff / #1b74b8 / #e2f9ff), NormalBlending (eye-friendly)
 function spawnAbsoluteZeroDome(owner,centerPos,statMult,visualOnly=false){
   SFX.freeze(); const radius = 15.2, fy = getArenaFloorY(centerPos.x, centerPos.z);
   const grp = new THREE.Group(); grp.position.set(centerPos.x, fy, centerPos.z);
 
-  const crater = MSH(new THREE.PlaneGeometry(radius*2.2, radius*2.2), BM({map:realisticIceTex,transparent:true,opacity:0.78,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
+  const crater = MSH(new THREE.PlaneGeometry(radius*2.2, radius*2.2), BM({map:realisticIceTex,transparent:true,opacity:0.72,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
   crater.rotation.x = -Math.PI*0.5; crater.position.y = 0.06; grp.add(crater);
-  const sigOuter = MSH(new THREE.PlaneGeometry(radius*2.02, radius*2.02), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.42,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
+  const sigOuter = MSH(new THREE.PlaneGeometry(radius*2.02, radius*2.02), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.58,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
   sigOuter.rotation.x = -Math.PI*0.5; sigOuter.position.y = 0.11; grp.add(sigOuter);
-  const sigInner = MSH(new THREE.PlaneGeometry(radius*1.08, radius*1.08), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.46,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
+  const sigInner = MSH(new THREE.PlaneGeometry(radius*1.08, radius*1.08), BM({map:realisticFrostSigilTex,transparent:true,opacity:0.64,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
   sigInner.rotation.x = -Math.PI*0.5; sigInner.position.y = 0.15; grp.add(sigInner);
 
-  // Subtle pale condensation gust on cast (replaces blinding additive pillar)
-  const coldGust = MSH(new THREE.CylinderGeometry(2.8, 5.2, 11, 20, 1, true), BM({color:0xb7d4e6,transparent:true,opacity:0.32,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
+  const coldGust = MSH(new THREE.CylinderGeometry(2.8, 5.2, 11, 20, 1, true), BM({color:0x74d8ff,transparent:true,opacity:0.28,blending:NORM,depthWrite:false,side:THREE.DoubleSide}));
   coldGust.position.y = 5.5; grp.add(coldGust);
 
-  // Translucent see-through arctic glass dome (NormalBlending)
   const domeMat = makeFreezeDomeMat();
   const dome = MSH(new THREE.SphereGeometry(radius, 36, 22, 0, Math.PI*2, 0, Math.PI*0.58), domeMat); dome.position.y = -0.8; grp.add(dome);
 
-  // 2 subtle frosted arc rings orbiting calmly
   const orbRings = [];
-  [[0.38, 0.22, 0x99c4db, 0.28],[-0.42, -0.32, 0xc3dceb, 0.22]].forEach(([rx,rz,col,op], idx) => {
+  [[0.38, 0.22, 0x54d2ff, 0.34],[-0.42, -0.32, 0xc8f4ff, 0.26]].forEach(([rx,rz,col,op], idx) => {
     const rMesh = MSH(new THREE.TorusGeometry(radius*(0.58 + idx*0.18), 0.08, 7, 40), BM({color:col,transparent:true,opacity:op,blending:NORM,depthWrite:false}));
     rMesh.position.y = 3.2 + idx*1.8; rMesh.rotation.set(Math.PI*0.5 + rx, 0, rz);
     rMesh.userData = { spd: (idx%2===0?1:-1)*(1.0+idx*0.4), baseOp: op };
     grp.add(rMesh); orbRings.push(rMesh);
   });
 
-  // 16 realistic faceted glacier shards tilting inward
-  const teethMat = SM({color:0x4b8eb0,emissive:0x0b2a40,roughness:0.24,metalness:0.16,flatShading:true,transparent:true,opacity:0.88});
-  const tallMat  = SM({color:0x9fc9df,emissive:0x10354f,roughness:0.18,metalness:0.22,flatShading:true,transparent:true,opacity:0.84});
+  // 16 jagged crystals using exact X (Glacier Ridge) 3-tone frost palette
+  const teethMat = SM({color:0x1b74b8,emissive:0x073456,roughness:0.16,metalness:0.14,flatShading:true,transparent:true,opacity:0.9});
+  const tallMat  = SM({color:0x54d2ff,emissive:0x0f5686,roughness:0.12,metalness:0.18,flatShading:true,transparent:true,opacity:0.88});
+  const frostMat = SM({color:0xe2f9ff,emissive:0x2b8ac9,roughness:0.22,metalness:0.1,flatShading:true,transparent:true,opacity:0.84});
   const rimTeeth = [];
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;
     const isTall = i % 2 === 0;
-    const tooth = MSH(makeJaggedIceSpireGeo(isTall ? 1.15 : 0.72, isTall ? 5.0 + Math.random()*1.3 : 2.4 + Math.random()*1.0, 6), isTall ? tallMat : teethMat);
+    const mat = isTall ? tallMat : (i % 4 === 1 ? frostMat : teethMat);
+    const tooth = MSH(makeJaggedIceSpireGeo(isTall ? 1.15 : 0.72, isTall ? 5.0 + Math.random()*1.3 : 2.4 + Math.random()*1.0, 6), mat);
     tooth.position.set(Math.cos(a)*(radius-0.65), -0.35, Math.sin(a)*(radius-0.65));
     tooth.rotation.z = Math.cos(a) * (isTall ? 0.36 : 0.52);
     tooth.rotation.x = -Math.sin(a) * (isTall ? 0.36 : 0.52);
     grp.add(tooth); rimTeeth.push(tooth);
   }
 
-  // Calm drifting snowflakes (NormalBlending)
   const flakes = [];
   for (let i = 0; i < 48; i++) {
-    const fl = MSH(GEO_OCTA, BM({color:i%3===0?0xe2edf2:0xb2d1e0,transparent:true,opacity:0.62,blending:NORM}));
+    const fl = MSH(GEO_OCTA, BM({color:i%3===0?0xeaffff:0x8ae8ff,transparent:true,opacity:0.66,blending:NORM}));
     const r = Math.random()*(radius-1.2), a = Math.random()*Math.PI*2;
     fl.scale.setScalar(0.11+Math.random()*0.09); fl.position.set(Math.cos(a)*r, 0.5+Math.random()*10.4, Math.sin(a)*r);
     fl.userData = { a, r, vy:-1.6-Math.random()*1.3, spin:0.6+Math.random()*1.0, sway:Math.random()*6.28 }; grp.add(fl); flakes.push(fl);
   }
   for (let i = 0; i < 9; i++) {
     const a = (i/9)*Math.PI*2;
-    spawnSoftSprite(V3(centerPos.x+Math.cos(a)*radius*0.6, fy+1.1, centerPos.z+Math.sin(a)*radius*0.6), arcticMistTex, 7.0, 0xa8c6d8, 1.7, V3(Math.cos(a)*2.2,0.45,Math.sin(a)*2.2), false, 0.22, 1.48);
+    spawnSoftSprite(V3(centerPos.x+Math.cos(a)*radius*0.6, fy+1.1, centerPos.z+Math.sin(a)*radius*0.6), arcticMistTex, 7.0, i%2===0?0x74d8ff:0xc8f4ff, 1.7, V3(Math.cos(a)*2.2,0.45,Math.sin(a)*2.2), false, 0.26, 1.48);
   }
-  const azLight = new THREE.PointLight(0x7fb4cf, 1.0, radius * 2.8); azLight.position.set(0, 4.5, 0); grp.add(azLight);
+  const azLight = new THREE.PointLight(0x54d2ff, 1.0, radius * 2.8); azLight.position.set(0, 4.5, 0); grp.add(azLight);
   scene.add(grp);
 
-  // Calm expanding cold-front waves (NormalBlending)
-  for (let k = 0; k < 2; k++) spawnRing(V3(centerPos.x, fy + 0.28 + k*1.8, centerPos.z), k===1?0xcde2ed:0x6ea8c9, 1.2, radius, 0.58, -Math.PI/2, 0, false);
-  spawnBurst(V3(centerPos.x, fy + 2.0, centerPos.z), 0xa8cde0, 18, 17, 0.2, 0.72, false);
+  for (let k = 0; k < 2; k++) spawnRing(V3(centerPos.x, fy + 0.28 + k*1.8, centerPos.z), k===1?0xbef5ff:0x45c8ff, 1.2, radius, 0.58, -Math.PI/2, 0, false);
+  spawnBurst(V3(centerPos.x, fy + 2.0, centerPos.z), 0x8ae8ff, 18, 17, 0.2, 0.72, false);
   const dur = 2.3;
   effects.push({ mesh:grp, life:dur, maxLife:dur, update:(t,dt)=>{
     const grow = t<0.12?(t/0.12):1; dome.scale.setScalar(grow); crater.scale.setScalar(Math.min(1,t/0.14));
     sigOuter.scale.setScalar(Math.min(1,t/0.12)); sigInner.scale.setScalar(Math.min(1,t/0.12));
     sigOuter.rotation.z += dt*0.55; sigInner.rotation.z -= dt*1.1;
-    coldGust.scale.set(1+t*2.1, 1, 1+t*2.1); coldGust.material.opacity = Math.max(0, (1 - t*3.0)*0.32);
+    coldGust.scale.set(1+t*2.1, 1, 1+t*2.1); coldGust.material.opacity = Math.max(0, (1 - t*3.0)*0.28);
     rimTeeth.forEach(tt=>{ tt.scale.y=Math.min(1,t/0.16); });
     const fade = t>0.54?(1-(t-0.54)/0.46):1;
     domeMat.uniforms.uTime.value=elapsed; domeMat.uniforms.uFade.value=fade;
-    crater.material.opacity=fade*0.78; sigOuter.material.opacity=fade*0.42; sigInner.material.opacity=fade*0.46;
-    teethMat.opacity=fade*0.88; tallMat.opacity=fade*0.84;
+    crater.material.opacity=fade*0.72; sigOuter.material.opacity=fade*0.58; sigInner.material.opacity=fade*0.64;
+    teethMat.opacity=fade*0.9; tallMat.opacity=fade*0.88; frostMat.opacity=fade*0.84;
     azLight.intensity = 1.0 * fade;
     orbRings.forEach(r=>{ r.rotation.z += r.userData.spd*dt; r.material.opacity = fade * r.userData.baseOp; });
-    flakes.forEach(fl=>{ fl.userData.a+=fl.userData.spin*dt; const sw=Math.sin(elapsed*2.5+fl.userData.sway)*0.35; fl.position.x=Math.cos(fl.userData.a)*fl.userData.r+sw; fl.position.z=Math.sin(fl.userData.a)*fl.userData.r; fl.position.y+=fl.userData.vy*dt; if(fl.position.y<0.3)fl.position.y=10.2; fl.material.opacity=fade*0.62; });
+    flakes.forEach(fl=>{ fl.userData.a+=fl.userData.spin*dt; const sw=Math.sin(elapsed*2.5+fl.userData.sway)*0.35; fl.position.x=Math.cos(fl.userData.a)*fl.userData.r+sw; fl.position.z=Math.sin(fl.userData.a)*fl.userData.r; fl.position.y+=fl.userData.vy*dt; if(fl.position.y<0.3)fl.position.y=10.2; fl.material.opacity=fade*0.66; });
   }});
 
   if (visualOnly) return;
@@ -2916,13 +2971,13 @@ function spawnAbsoluteZeroDome(owner,centerPos,statMult,visualOnly=false){
         breakHaki(enemy, 'KEN BREAK!');
         enemy.freezeTimer = Math.max(enemy.freezeTimer, 2.2);
         applyDamageToEnemy(dmg,2.2,V3(),true,null,true,false);
-        showBanner('ABSOLUTE ZERO!','#9ecde6',1.1);
+        showBanner('ABSOLUTE ZERO!','#a8f2ff',1.1);
       }
     } else {
       breakHaki(player, 'KEN BREAK!');
       player.freezeTimer = Math.max(player.freezeTimer, 2.2);
       applyDamageToPlayer(dmg,1.8,V3(),true,false);
-      showBanner('FROZEN!','#9ecde6',1.1);
+      showBanner('FROZEN!','#a8f2ff',1.1);
     }
   }
 }
@@ -3010,7 +3065,6 @@ function getTrueAim(maxDist=135){
   const wH=raycaster.intersectObjects(SOLID_MESHES,false); if(wH.length>0 && wH[0].distance<bestT){ bestT=wH[0].distance; hitEnemy=false; }
   return { origin, dir, point: origin.clone().addScaledVector(dir,bestT), dist: bestT, hitEnemy };
 }
-// Robust 3D dash direction toward mouse cursor (never flips backwards when aiming near camera)
 function getCursorDashDir(caster, aim){
   const hand = caster.pos.clone().add(V3(0, 1.52, 0));
   const rayDir = aim.dir ? aim.dir.clone().normalize() : V3(Math.sin(caster.yaw), 0, Math.cos(caster.yaw));
@@ -3297,7 +3351,6 @@ function updateActiveSkill(ent,dt,isP){
   if(sk.id==='m_grab_punch'){
     if(sk.phase==='dash'){
       const prev=ent.pos.clone();
-      // Live-follow the mouse cursor direction for the local player!
       if (isP && !sk.visualOnly) {
         const liveDir = getCursorDashDir(ent, getTrueAim(135));
         sk.dir.lerp(liveDir, Math.min(1, dt * 16)).normalize();
@@ -3842,15 +3895,15 @@ function updateProjectilesAndFields(dt){
     if(t.windLoop) t.windLoop.updateDist(player.pos.distanceTo(t.pos),prog);
     const fade=prog>0.74?(1-prog)/0.26:1;
     t.groundFrost.rotation.z+=dt*0.85; t.groundFrost.material.opacity=fade*0.62;
-    t.sigOuter.rotation.z-=dt*1.05; t.sigOuter.material.opacity=fade*0.42;
-    t.sigInner.rotation.z+=dt*1.85; t.sigInner.material.opacity=fade*0.48;
+    t.sigOuter.rotation.z-=dt*1.05; t.sigOuter.material.opacity=fade*0.56;
+    t.sigInner.rotation.z+=dt*1.85; t.sigInner.material.opacity=fade*0.62;
     if(t.ribbons) t.ribbons.forEach((rb,ri)=>{ rb.rotation.y+=dt*(ri===0?5.0:-3.9); rb.material.opacity=fade*rb.userData.baseOp; });
-    t.vLight.intensity = 0.85 * fade;
+    t.vLight.intensity = 0.9 * fade;
     t.fMats.forEach(fm=>{ fm.uniforms.uTime.value=elapsed; fm.uniforms.uFade.value=fade; });
     t.funnels.forEach((fn,fi)=>{ fn.rotation.y+=dt*(fi===0?3.8:-2.6); });
     t.puffs.forEach(pf=>{ const d=pf.userData; d.ang+=d.speed*dt; pf.position.set(Math.cos(d.ang)*d.r,d.y+Math.sin(elapsed*2.8+d.y)*0.26,Math.sin(d.ang)*d.r); pf.material.opacity=fade*d.baseOp; });
     t.specks.forEach(sp=>{ const d=sp.userData; d.ang+=d.speed*dt; d.hFrac=(d.hFrac+d.climb*dt)%1; const rr=0.8+Math.pow(d.hFrac,1.15)*5.4; sp.position.set(Math.cos(d.ang)*rr,0.5+d.hFrac*11.4,Math.sin(d.ang)*rr); sp.rotation.y+=dt*5; sp.material.opacity=fade*0.78*Math.sin(d.hFrac*Math.PI); });
-    t.shardOrbit.forEach(sh=>{ const d=sh.userData; d.ang+=d.speed*dt; const rr=0.95+Math.pow(d.hFrac,1.15)*4.7; sh.position.set(Math.cos(d.ang)*rr,0.9+d.hFrac*10.4,Math.sin(d.ang)*rr); sh.rotation.y=d.ang; sh.rotation.z=0.38; sh.material.opacity=fade*0.86; });
+    t.shardOrbit.forEach(sh=>{ const d=sh.userData; d.ang+=d.speed*dt; const rr=0.95+Math.pow(d.hFrac,1.15)*4.7; sh.position.set(Math.cos(d.ang)*rr,0.9+d.hFrac*10.4,Math.sin(d.ang)*rr); sh.rotation.y=d.ang; sh.rotation.z=0.38; sh.material.opacity=fade*0.88; });
     if(prog>0.78) t.grp.scale.setScalar(1-(prog-0.78)/0.22*0.45);
     const tgts=[];
     if(t.owner==='player'&&enemy.active&&!t.visualOnly) tgts.push({ent:enemy,isE:true});
@@ -3986,7 +4039,6 @@ function animateModel(m,ent,time,dt,isP){
   m.armL.rotation.set(0,0,0); m.armR.rotation.set(0,0,0); m.legL.rotation.set(0,0,0); m.legR.rotation.set(0,0,0);
   m.daggerMesh.rotation.set(0,0,0); m.gunMesh.rotation.set(0,0,0);
 
-  // Dynamic body pitch during mouse-guided Melee Z dash
   if (ent.activeSkill && ent.activeSkill.id === 'm_grab_punch' && ent.activeSkill.phase === 'dash' && ent.activeSkill.dir) {
     m.bodyPivot.rotation.x = -Math.asin(THREE.MathUtils.clamp(ent.activeSkill.dir.y, -0.7, 0.7)) * 0.55;
   }
